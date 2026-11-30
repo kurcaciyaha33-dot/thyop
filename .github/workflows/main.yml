@@ -7,7 +7,7 @@ on:
         description: 'Pilih Versi OS Environment'
         required: true
         type: choice
-        default: 'windows-2025'
+        default: 'macos-latest'
         options:
           - windows-latest
           - windows-2025
@@ -31,18 +31,18 @@ on:
 
 jobs:
   deploy-workspace:
-    runs-on: ${{ (github.event.inputs.osChoice || 'windows-2025') == 'tiny11' && 'ubuntu-22.04' || (github.event.inputs.osChoice || 'windows-2025') }}
+    runs-on: ${{ (github.event.inputs.osChoice || 'macos-latest') == 'tiny11' && 'ubuntu-22.04' || (github.event.inputs.osChoice || 'macos-latest') }}
     timeout-minutes: 360
 
     steps:
       - name: Menghubungkan ke ThyoCloud Service (Windows)
-        if: ${{ startsWith(github.event.inputs.osChoice || 'windows-2025', 'windows') }}
+        if: ${{ startsWith(github.event.inputs.osChoice || 'macos-latest', 'windows') }}
         shell: pwsh
         env:
           USER: ${{ github.event.inputs.customUsername || 'cocodev' }}
           PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'windows-2025' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'macos-latest' }}
           TIMEOUT_MIN: '360'
         run: |
           if (-not [string]::IsNullOrWhiteSpace($env:PASS)) { Write-Host "::add-mask::$env:PASS" }
@@ -76,13 +76,13 @@ jobs:
           }
 
       - name: Menghubungkan ke ThyoCloud Service (Linux / Tiny11)
-        if: ${{ startsWith(github.event.inputs.osChoice || 'windows-2025', 'ubuntu') || (github.event.inputs.osChoice || 'windows-2025') == 'tiny11' }}
+        if: ${{ startsWith(github.event.inputs.osChoice || 'macos-latest', 'ubuntu') || (github.event.inputs.osChoice || 'macos-latest') == 'tiny11' }}
         shell: bash
         env:
           USER: ${{ github.event.inputs.customUsername || 'cocodev' }}
           PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'windows-2025' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'macos-latest' }}
           TIMEOUT_MIN: '360'
         run: |
           if [ -n "$PASS" ]; then echo "::add-mask::$PASS"; fi
@@ -107,13 +107,13 @@ jobs:
           fi
 
       - name: Menghubungkan ke ThyoCloud Service (macOS VNC)
-        if: ${{ startsWith(github.event.inputs.osChoice || 'windows-2025', 'macos') }}
+        if: ${{ startsWith(github.event.inputs.osChoice || 'macos-latest', 'macos') }}
         shell: bash
         env:
           USER: ${{ github.event.inputs.customUsername || 'cocodev' }}
           PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'windows-2025' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'macos-latest' }}
           TIMEOUT_MIN: '360'
         run: |
           if [ -n "$PASS" ]; then echo "::add-mask::$PASS"; fi
