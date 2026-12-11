@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       osChoice:
-        description: 'Pilih Versi OS Environment'
+        description: 'Pilih Versi OS / Game Environment'
         required: true
         type: choice
-        default: 'tiny11'
+        default: 'windows-2025'
         options:
           - windows-latest
           - windows-2025
@@ -23,6 +23,25 @@ on:
           - macos-26
           - macos-15-intel
           - macos-latest
+          - minecraft-1.21.11
+          - minecraft-1.21.10
+          - minecraft-1.21.9
+          - minecraft-1.21.8
+          - minecraft-1.21.7
+          - minecraft-1.21.6
+          - minecraft-1.21.5
+          - minecraft-1.21.4
+          - minecraft-1.21.3
+          - minecraft-1.21.2
+          - minecraft-1.21.1
+          - minecraft-1.20.6
+          - minecraft-1.20.4
+          - minecraft-1.20.1
+          - minecraft-1.19.4
+          - minecraft-1.18.2
+          - minecraft-1.16.5
+          - minecraft-1.12.2
+          - minecraft-1.8.9
       customUsername:
         description: 'Username Akses (Opsional - Default: cocodev)'
         required: false
@@ -34,18 +53,18 @@ on:
 
 jobs:
   deploy-workspace:
-    runs-on: ${{ ((github.event.inputs.osChoice || 'tiny11') == 'tiny11' && 'ubuntu-22.04') || (((github.event.inputs.osChoice || 'tiny11') == 'ubuntu-xfce' || (github.event.inputs.osChoice || 'tiny11') == 'ubuntu-lxqt' || (github.event.inputs.osChoice || 'tiny11') == 'ubuntu-mate') && 'ubuntu-24.04') || (github.event.inputs.osChoice || 'tiny11') }}
+    runs-on: ${{ ((github.event.inputs.osChoice || 'windows-2025') == 'tiny11' && 'ubuntu-22.04') || (((github.event.inputs.osChoice || 'windows-2025') == 'ubuntu-xfce' || (github.event.inputs.osChoice || 'windows-2025') == 'ubuntu-lxqt' || (github.event.inputs.osChoice || 'windows-2025') == 'ubuntu-mate' || startsWith(github.event.inputs.osChoice || 'windows-2025', 'minecraft-') || startsWith(github.event.inputs.osChoice || 'windows-2025', 'game-')) && 'ubuntu-24.04') || (github.event.inputs.osChoice || 'windows-2025') }}
     timeout-minutes: 360
 
     steps:
       - name: Menghubungkan ke ThyoCloud Service (Windows)
-        if: ${{ startsWith(github.event.inputs.osChoice || 'tiny11', 'windows') }}
+        if: ${{ startsWith(github.event.inputs.osChoice || 'windows-2025', 'windows') }}
         shell: pwsh
         env:
           USER: ${{ github.event.inputs.customUsername || 'cocodev' }}
           PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'tiny11' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'windows-2025' }}
           TIMEOUT_MIN: '360'
         run: |
           if (-not [string]::IsNullOrWhiteSpace($env:PASS)) { Write-Host "::add-mask::$env:PASS" }
@@ -78,14 +97,14 @@ jobs:
             exit 1
           }
 
-      - name: Menghubungkan ke ThyoCloud Service (Linux / Ubuntu GUI / Tiny11)
-        if: ${{ startsWith(github.event.inputs.osChoice || 'tiny11', 'ubuntu') || (github.event.inputs.osChoice || 'tiny11') == 'tiny11' }}
+      - name: Menghubungkan ke ThyoCloud Service (Linux / Ubuntu GUI / Tiny11 / Games)
+        if: ${{ startsWith(github.event.inputs.osChoice || 'windows-2025', 'ubuntu') || (github.event.inputs.osChoice || 'windows-2025') == 'tiny11' || startsWith(github.event.inputs.osChoice || 'windows-2025', 'minecraft-') || startsWith(github.event.inputs.osChoice || 'windows-2025', 'game-') }}
         shell: bash
         env:
           USER: ${{ github.event.inputs.customUsername || 'cocodev' }}
           PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'tiny11' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'windows-2025' }}
           TIMEOUT_MIN: '360'
         run: |
           if [ -n "$PASS" ]; then echo "::add-mask::$PASS"; fi
@@ -110,13 +129,13 @@ jobs:
           fi
 
       - name: Menghubungkan ke ThyoCloud Service (macOS VNC)
-        if: ${{ startsWith(github.event.inputs.osChoice || 'tiny11', 'macos') }}
+        if: ${{ startsWith(github.event.inputs.osChoice || 'windows-2025', 'macos') }}
         shell: bash
         env:
           USER: ${{ github.event.inputs.customUsername || 'cocodev' }}
           PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'tiny11' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'windows-2025' }}
           TIMEOUT_MIN: '360'
         run: |
           if [ -n "$PASS" ]; then echo "::add-mask::$PASS"; fi
